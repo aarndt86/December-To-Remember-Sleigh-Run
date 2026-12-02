@@ -1,0 +1,24 @@
+# Render Blueprint: one always-on web service with a persistent disk for the SQLite database.
+# Deploy: https://dashboard.render.com/blueprint/new?repo=https://github.com/yurihoyalCC/December-To-Remember-Sleigh-Run
+services:
+  - type: web
+    name: december-to-remember-sleigh-run
+    runtime: node
+    plan: starter # paid plan: stays running and is required for the disk below
+    region: ohio # closest Render region to Branson, MO (cannot be changed after creation)
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    disk:
+      name: sleigh-run-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: DB_PATH
+        value: /var/data/sleigh-run.sqlite
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: MANAGER_PASSWORD
+        sync: false # entered by hand in the Render dashboard, never stored in Git
+      - key: SESSION_SECRET
+        generateValue: true
